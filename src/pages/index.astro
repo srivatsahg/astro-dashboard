@@ -12,6 +12,10 @@
 		<script is:inline src="https://unpkg.com/htmx.org@1.9.10"></script>
 		<script is:inline src="https://unpkg.com/alpinejs@3.13.10" defer
 		></script>
+		<script
+			is:inline
+			src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"
+		></script>
 	</head>
 	<style>
 		:root {
@@ -61,6 +65,8 @@
 			color: var(--accent);
 			display: flex;
 			align-items: center;
+			cursor: pointer;
+			user-select: none;
 		}
 		.category-title::before {
 			content: "[ ";
@@ -84,10 +90,21 @@
 			align-items: center;
 			font-size: 0.9rem;
 		}
-		.links-list li::before {
-			content: "-";
+		.drag-handle {
 			color: var(--fg-muted);
 			margin-right: 0.5rem;
+			cursor: grab;
+			user-select: none;
+			padding: 0 0.2rem;
+			font-size: 0.9rem;
+			opacity: 0.5;
+			transition: opacity 0.15s;
+		}
+		.drag-handle:hover {
+			opacity: 1;
+		}
+		.drag-handle:active {
+			cursor: grabbing;
 		}
 		.links-list li a {
 			color: var(--fg);
@@ -102,12 +119,8 @@
 			font-size: 0.75rem;
 			color: var(--fg-muted);
 			cursor: pointer;
-			opacity: 0.5;
-			transition: opacity 0.15s, color 0.15s;
+			transition: color 0.15s;
 			text-transform: uppercase;
-		}
-		.links-list li:hover .link-actions {
-			opacity: 1;
 		}
 		.link-actions:hover {
 			color: var(--danger);
@@ -119,6 +132,17 @@
 			display: flex;
 			gap: 0.75rem;
 			align-items: center;
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			transition: opacity 0.2s ease, visibility 0.2s ease;
+			margin-left: 4rem;
+		}
+		.category-header:hover .actions-group,
+		.links-list li:hover .actions-group {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
 		}
 		.add-form {
 			margin-top: 0.75rem;
@@ -273,22 +297,31 @@
 				<div class="datetime" x-text="currentTime"></div>
 			</div>
 
-			<div class="categories-list">
+			<div class="categories-list" id="categorySortableContainer">
 				<template x-for="cat in categories" x-bind:key="cat.id">
-					<div class="category">
+					<div
+						class="category"
+						x-data="{ collapsed: false }"
+						x-bind:data-id="cat.id"
+					>
 						<div
+							class="category-header"
 							style="display: flex; align-items: center; margin-bottom: 0.5rem;"
 						>
+							<span
+								class="drag-handle"
+								title="Drag to reorder category">⋮⋮</span
+							>
 							<div
 								class="category-title"
 								style="margin-bottom: 0;"
+								x-on:click="collapsed = !collapsed"
 							>
-								<span x-text="cat.name"></span>
+								<span
+									x-text="collapsed ? '+ ' + cat.name : '- ' + cat.name"
+								></span>
 							</div>
-							<div
-								class="actions-group"
-								style="margin-left: auto;"
-							>
+							<div class="actions-group">
 								<span
 									class="link-actions edit"
 									x-on:click="openEditCategory(cat)"
@@ -302,52 +335,61 @@
 							</div>
 						</div>
 
-						<ul class="links-list">
-							<template
-								x-for="link in cat.links"
-								x-bind:key="link.id"
+						<div x-show="!collapsed" x-transition>
+							<ul
+								class="links-list"
+								x-bind:data-category-id="cat.id"
 							>
-								<li>
-									<a
-										style="flex: 1;"
-										x-bind:href="link.url"
-										target="_blank"
-										rel="noopener noreferrer"
-										x-text="link.name"></a>
-									<div class="actions-group">
+								<template
+									x-for="link in cat.links"
+									x-bind:key="link.id"
+								>
+									<li x-bind:data-id="link.id">
 										<span
-											class="link-actions edit"
-											x-on:click="openEditLink(link)"
-											title="Edit Link">EDIT</span
+											class="drag-handle"
+											title="Drag to reorder link"
+											>⋮⋮</span
 										>
-										<span
-											class="link-actions delete"
-											x-on:click="deleteLink(link.id)"
-											title="Delete Link">DEL</span
-										>
-									</div>
-								</li>
-							</template>
-						</ul>
+										<a
+											x-bind:href="link.url"
+											target="_blank"
+											rel="noopener noreferrer"
+											x-text="link.name"></a>
+										<div class="actions-group">
+											<span
+												class="link-actions edit"
+												x-on:click="openEditLink(link)"
+												title="Edit Link">EDIT</span
+											>
+											<span
+												class="link-actions delete"
+												x-on:click="deleteLink(link.id)"
+												title="Delete Link">DEL</span
+											>
+										</div>
+									</li>
+								</template>
+							</ul>
 
-						<form
-							class="add-form"
-							x-on:submit.prevent="addLink($event, cat.id)"
-						>
-							<input
-								type="text"
-								name="linkName"
-								placeholder="Link Name"
-								required
-							/>
-							<input
-								type="url"
-								name="linkUrl"
-								placeholder="https://..."
-								required
-							/>
-							<button type="submit">Add</button>
-						</form>
+							<form
+								class="add-form"
+								x-on:submit.prevent="addLink($event, cat.id)"
+							>
+								<input
+									type="text"
+									name="linkName"
+									placeholder="Link Name"
+									required
+								/>
+								<input
+									type="url"
+									name="linkUrl"
+									placeholder="https://..."
+									required
+								/>
+								<button type="submit">Add</button>
+							</form>
+						</div>
 					</div>
 				</template>
 			</div>
@@ -382,6 +424,12 @@
 						x-on:click="setPanel(panel)"
 						x-text="panel"></button>
 				</template>
+				<button
+					class="panel-tab"
+					style="padding: 0.4rem 0.8rem; font-weight: bold;"
+					x-on:click="openAddPanel()"
+					title="Add New Panel">+</button
+				>
 			</div>
 
 			<!-- Edit Modal -->
@@ -392,23 +440,36 @@
 			>
 				<div class="modal-content" x-on:click.outside="closeModal()">
 					<h2
-						x-text="modalType === 'category' ? 'Edit Category' : 'Edit Link'"
+						x-text="modalType === 'category' ? 'Edit Category' : (modalType === 'link' ? 'Edit Link' : (modalType === 'panel' ? 'Add Panel' : 'Confirm Deletion'))"
 					>
 					</h2>
-					<div class="modal-body">
+					<div
+						class="modal-body"
+						x-show="modalType !== 'deleteConfig'"
+					>
 						<input
 							type="text"
 							x-model="editForm.name"
 							placeholder="Name"
-							required
+							x-bind:required="modalType !== 'deleteConfig'"
 						/>
 						<input
 							type="url"
 							x-model="editForm.url"
 							placeholder="https://..."
 							x-show="modalType === 'link'"
-							required
+							x-bind:required="modalType === 'link'"
 						/>
+					</div>
+					<div
+						class="modal-body"
+						x-show="modalType === 'deleteConfig'"
+						style="color: var(--fg); padding-bottom: 2rem;"
+					>
+						<p>
+							Are you sure you want to delete this category and
+							all of its links? This action cannot be undone.
+						</p>
 					</div>
 					<div class="modal-actions">
 						<button class="delete" x-on:click="closeModal()"
@@ -434,6 +495,13 @@
 					editForm: { name: "", url: "" },
 
 					async init() {
+						const savedPanels = JSON.parse(
+							localStorage.getItem("dashboard_panels")
+						);
+						if (savedPanels && savedPanels.length > 0) {
+							this.panels = savedPanels;
+						}
+
 						this.updateTime();
 						setInterval(() => this.updateTime(), 1000);
 						await this.fetchData();
@@ -458,6 +526,96 @@
 						this.currentTime = `${dateStr} - ${timeStr}`;
 					},
 
+					initSortable() {
+						const catContainer = document.getElementById(
+							"categorySortableContainer"
+						);
+						if (catContainer && !this.catSortableInstance) {
+							this.catSortableInstance = new Sortable(
+								catContainer,
+								{
+									animation: 150,
+									handle: ".drag-handle",
+									onEnd: async (evt) => {
+										if (evt.oldIndex === evt.newIndex)
+											return;
+										// Re-map internal array
+										const movedItem =
+											this.categories.splice(
+												evt.oldIndex,
+												1
+											)[0];
+										this.categories.splice(
+											evt.newIndex,
+											0,
+											movedItem
+										);
+										// Dispatch PATCH
+										const updates = this.categories.map(
+											(c, idx) => ({
+												id: c.id,
+												position: idx,
+											})
+										);
+										await fetch("/api/categories", {
+											method: "PATCH",
+											body: JSON.stringify(updates),
+											headers: {
+												"Content-Type":
+													"application/json",
+											},
+										});
+									},
+								}
+							);
+						}
+
+						const linkContainers =
+							document.querySelectorAll(".links-list");
+						linkContainers.forEach((ul) => {
+							if (ul.sortableInstance) return;
+							ul.sortableInstance = new Sortable(ul, {
+								group: "shared",
+								animation: 150,
+								handle: ".drag-handle",
+								onEnd: async (evt) => {
+									const toUl = evt.to;
+									const newCategoryId = parseInt(
+										toUl.getAttribute("data-category-id"),
+										10
+									);
+									// Evaluate positions
+									const children = Array.from(
+										toUl.children
+									).filter((child) => child.tagName === "LI");
+									const updates = children
+										.map((li, idx) => ({
+											id: parseInt(
+												li.getAttribute("data-id"),
+												10
+											),
+											position: idx,
+											category_id: newCategoryId,
+										}))
+										.filter((u) => !isNaN(u.id));
+
+									if (updates.length > 0) {
+										await fetch("/api/links", {
+											method: "PATCH",
+											body: JSON.stringify(updates),
+											headers: {
+												"Content-Type":
+													"application/json",
+											},
+										});
+									}
+									// Important: force Alpine re-render to ingest DOM changes & category changes cleanly
+									this.fetchData();
+								},
+							});
+						});
+					},
+
 					async fetchData() {
 						try {
 							const catRes = await fetch(
@@ -473,6 +631,11 @@
 							}
 
 							this.categories = cats;
+
+							// Needs nextTick to ensure Alpine applies DOM elements before binding JS Sortable observers
+							setTimeout(() => {
+								this.initSortable();
+							}, 50);
 						} catch (e) {
 							console.error(e);
 						}
@@ -493,15 +656,11 @@
 						this.fetchData();
 					},
 
-					async deleteCategory(id) {
-						if (!confirm("Delete this category and all its links?"))
-							return;
-						await fetch("/api/categories", {
-							method: "DELETE",
-							body: JSON.stringify({ id }),
-							headers: { "Content-Type": "application/json" },
-						});
-						this.fetchData();
+					deleteCategory(id) {
+						// Open custom confirm modal.
+						this.editingItem = { id };
+						this.modalType = "deleteConfig";
+						this.isModalOpen = true;
 					},
 
 					async addLink(e, categoryId) {
@@ -537,12 +696,43 @@
 						this.isModalOpen = true;
 					},
 
+					openAddPanel() {
+						this.modalType = "panel";
+						this.editingItem = null;
+						this.editForm.name = "";
+						this.editForm.url = "";
+						this.isModalOpen = true;
+					},
+
 					closeModal() {
 						this.isModalOpen = false;
 						this.editingItem = null;
 					},
 
 					async saveEdit() {
+						if (this.modalType === "panel") {
+							const newPanel = this.editForm.name;
+							if (newPanel && newPanel.trim() !== "") {
+								const formatted = newPanel.trim();
+								if (
+									!this.panels.some(
+										(p) =>
+											p.toLowerCase() ===
+											formatted.toLowerCase()
+									)
+								) {
+									this.panels.push(formatted);
+									localStorage.setItem(
+										"dashboard_panels",
+										JSON.stringify(this.panels)
+									);
+								}
+								this.setPanel(formatted);
+							}
+							this.closeModal();
+							return;
+						}
+
 						if (this.modalType === "category") {
 							const newName = this.editForm.name;
 							if (!newName || newName === this.editingItem.name) {
@@ -557,6 +747,18 @@
 								}),
 								headers: { "Content-Type": "application/json" },
 							});
+						} else if (this.modalType === "deleteConfig") {
+							// Execute confirmed Delete Action
+							if (!this.editingItem?.id) return;
+
+							await fetch("/api/categories", {
+								method: "DELETE",
+								body: JSON.stringify({
+									id: this.editingItem.id,
+								}),
+								headers: { "Content-Type": "application/json" },
+							});
+							this.editingItem = null;
 						} else if (this.modalType === "link") {
 							const newName = this.editForm.name;
 							const newUrl = this.editForm.url;

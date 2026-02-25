@@ -1,4 +1,4 @@
-import { getLinksByCategory, addLink, updateLink, deleteLink } from '../../db-helpers.js';
+import { getLinksByCategory, addLink, updateLink, deleteLink, reorderLinks } from '../../db-helpers.js';
 
 export const prerender = false;
 
@@ -26,5 +26,13 @@ export async function PUT(context) {
 export async function DELETE(context) {
   const { id } = await context.request.json();
   await deleteLink(id);
+  return new Response(JSON.stringify({ success: true }));
+}
+
+export async function PATCH(context) {
+  const body = await context.request.json();
+  if (Array.isArray(body)) {
+    await reorderLinks(body);
+  }
   return new Response(JSON.stringify({ success: true }));
 }

@@ -1,4 +1,4 @@
-import { getCategories, addCategory, deleteCategory, updateCategory } from '../../db-helpers.js';
+import { getCategories, addCategory, deleteCategory, updateCategory, reorderCategories } from '../../db-helpers.js';
 
 export const prerender = false;
 
@@ -26,5 +26,13 @@ export async function DELETE(context) {
 export async function PUT(context) {
   const body = await context.request.json();
   await updateCategory(body.id, body.name);
+  return new Response(JSON.stringify({ success: true }));
+}
+
+export async function PATCH(context) {
+  const body = await context.request.json();
+  if (Array.isArray(body)) {
+    await reorderCategories(body);
+  }
   return new Response(JSON.stringify({ success: true }));
 }
