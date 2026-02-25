@@ -1,5 +1,6 @@
 ---
 ---
+
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
@@ -8,79 +9,376 @@
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<title>Astro</title>
+		<script is:inline src="https://unpkg.com/htmx.org@1.9.10"></script>
+		<script is:inline src="https://unpkg.com/alpinejs@3.13.10" defer
+		></script>
 	</head>
-		<script src="https://unpkg.com/htmx.org@1.9.10"></script>
-		<script src="https://unpkg.com/alpinejs@3.13.10" defer></script>
-		<style>
-			body {
-				font-family: system-ui, sans-serif;
-				background: #f9f9f9;
-				color: #222;
-				margin: 0;
-				padding: 0;
-			}
-			.container {
-				max-width: 700px;
-				margin: 2rem auto;
-				background: #fff;
-				border-radius: 12px;
-				box-shadow: 0 2px 16px #0001;
-				padding: 2rem;
-			}
-			h1 {
-				font-size: 2rem;
-				margin-bottom: 1.5rem;
-			}
-			.category {
-				margin-bottom: 2rem;
-			}
-			.category-title {
-				font-weight: bold;
-				font-size: 1.2rem;
-				margin-bottom: 0.5rem;
-			}
-			.links-list {
-				list-style: none;
-				padding: 0;
-				margin: 0;
-			}
-			.links-list li {
-				margin-bottom: 0.5rem;
-			}
-			.link-actions {
-				margin-left: 0.5rem;
-				font-size: 0.9em;
-				color: #888;
-				cursor: pointer;
-			}
-			.add-form, .edit-form {
-				margin-top: 1rem;
-				display: flex;
-				gap: 0.5rem;
-			}
-			input, select {
-				padding: 0.4rem 0.6rem;
-				border: 1px solid #ddd;
-				border-radius: 6px;
-				font-size: 1em;
-			}
-			button {
-				background: #222;
-				color: #fff;
-				border: none;
-				border-radius: 6px;
-				padding: 0.4rem 1rem;
-				cursor: pointer;
-				font-size: 1em;
-			}
-			button.delete {
-				background: #e74c3c;
-			}
-		</style>
+	<style>
+		:root {
+			--bg: #09090b;
+			--fg: #e4e4e7;
+			--fg-muted: #a1a1aa;
+			--border: #27272a;
+			--accent: #10b981;
+			--accent-hover: #059669;
+			--danger: #ef4444;
+		}
+		body {
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+				"Liberation Mono", "Courier New", monospace;
+			background: var(--bg);
+			color: var(--fg);
+			margin: 0;
+			padding: 0;
+			line-height: 1.5;
+		}
+		.container {
+			max-width: 800px;
+			margin: 4rem auto;
+			padding: 0 2rem;
+		}
+		.content-area {
+			padding-bottom: 5rem;
+		}
+		h1 {
+			font-size: 1.1rem;
+			text-transform: uppercase;
+			letter-spacing: 0.1em;
+			margin-bottom: 2rem;
+			color: #fff;
+			border-bottom: 1px solid var(--border);
+			padding-bottom: 0.75rem;
+		}
+		.category {
+			margin-bottom: 1.5rem;
+		}
+		.category-title {
+			font-weight: 600;
+			font-size: 0.85rem;
+			text-transform: uppercase;
+			letter-spacing: 0.15em;
+			margin-bottom: 0.5rem;
+			color: var(--accent);
+			display: flex;
+			align-items: center;
+		}
+		.category-title::before {
+			content: "[ ";
+			margin-right: 0.25rem;
+			color: var(--fg-muted);
+		}
+		.category-title::after {
+			content: " ]";
+			margin-left: 0.25rem;
+			color: var(--fg-muted);
+		}
+		.links-list {
+			list-style: none;
+			padding: 0 0 0 1rem;
+			margin: 0;
+			border-left: 1px dotted var(--border);
+		}
+		.links-list li {
+			margin-bottom: 0.2rem;
+			display: flex;
+			align-items: center;
+			font-size: 0.9rem;
+		}
+		.links-list li::before {
+			content: "-";
+			color: var(--fg-muted);
+			margin-right: 0.5rem;
+		}
+		.links-list li a {
+			color: var(--fg);
+			text-decoration: none;
+			transition: color 0.15s;
+		}
+		.links-list li a:hover {
+			color: var(--accent);
+		}
+		.link-actions {
+			margin-left: 1rem;
+			font-size: 0.75rem;
+			color: var(--fg-muted);
+			cursor: pointer;
+			opacity: 0.5;
+			transition: opacity 0.15s, color 0.15s;
+			text-transform: uppercase;
+		}
+		.links-list li:hover .link-actions {
+			opacity: 1;
+		}
+		.link-actions:hover {
+			color: var(--danger);
+		}
+		.add-form {
+			margin-top: 0.75rem;
+			display: flex;
+			gap: 0.25rem;
+		}
+		input {
+			background: var(--bg);
+			color: var(--fg);
+			padding: 0.2rem 0.5rem;
+			border: 1px solid var(--border);
+			font-family: inherit;
+			font-size: 0.85rem;
+		}
+		input:focus {
+			outline: none;
+			border-color: var(--accent);
+		}
+		button {
+			background: var(--border);
+			color: var(--fg);
+			border: 1px solid var(--border);
+			padding: 0.2rem 0.75rem;
+			font-family: inherit;
+			font-size: 0.85rem;
+			cursor: pointer;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			transition: all 0.15s;
+		}
+		button:hover {
+			background: var(--accent);
+			color: var(--bg);
+			border-color: var(--accent);
+		}
+		button.delete {
+			background: transparent;
+			color: var(--danger);
+			border-color: var(--danger);
+		}
+		button.delete:hover {
+			background: var(--danger);
+			color: #fff;
+		}
+		.panel-switcher {
+			position: fixed;
+			bottom: 0;
+			left: 0;
+			width: 100%;
+			background: var(--bg);
+			border-top: 1px dashed var(--border);
+			display: flex;
+			justify-content: center;
+			gap: 1rem;
+			padding: 0.75rem 1rem;
+			z-index: 100;
+		}
+		.panel-tab {
+			background: transparent;
+			color: var(--fg-muted);
+			border: 1px solid var(--border);
+			padding: 0.4rem 1.5rem;
+			cursor: pointer;
+			text-transform: uppercase;
+			letter-spacing: 0.1em;
+			font-family: inherit;
+			font-size: 0.8rem;
+			transition: all 0.2s ease;
+		}
+		.panel-tab:hover {
+			color: var(--fg);
+			border-color: var(--fg-muted);
+		}
+		.panel-tab.active {
+			background: var(--accent);
+			color: var(--bg);
+			border-color: var(--accent);
+			font-weight: bold;
+		}
+	</style>
 	<body>
-		<h1>Astro</h1>
-		<div class="container">
-			<h1>Links Dashboard</h1>
-			<!-- Dashboard content will go here -->
+		<div class="container content-area" x-data="dashboard()">
+			<h1>
+				Command Center :: <span
+					x-text="activePanel"
+					style="color: var(--accent);"></span>
+			</h1>
+
+			<div class="categories-list">
+				<template x-for="cat in categories" x-bind:key="cat.id">
+					<div class="category">
+						<div class="category-title">
+							<span x-text="cat.name"></span>
+							<button
+								class="link-actions delete"
+								x-on:click="deleteCategory(cat.id)"
+								title="Delete Category"
+								style="padding:0 0.25rem; margin-left:1rem; font-size:0.7rem; border:none;"
+								>X</button
+							>
+						</div>
+
+						<ul class="links-list">
+							<template
+								x-for="link in cat.links"
+								x-bind:key="link.id"
+							>
+								<li>
+									<a
+										x-bind:href="link.url"
+										target="_blank"
+										rel="noopener noreferrer"
+										x-text="link.name"></a>
+									<span
+										class="link-actions"
+										x-on:click="deleteLink(link.id)"
+										>del</span
+									>
+								</li>
+							</template>
+						</ul>
+
+						<form
+							class="add-form"
+							x-on:submit.prevent="addLink($event, cat.id)"
+						>
+							<input
+								type="text"
+								name="linkName"
+								placeholder="Link Name"
+								required
+							/>
+							<input
+								type="url"
+								name="linkUrl"
+								placeholder="https://..."
+								required
+							/>
+							<button type="submit">Add</button>
+						</form>
+					</div>
+				</template>
+			</div>
+
+			<div
+				class="category"
+				style="margin-top: 3rem; border-top: 1px dashed var(--border); padding-top: 1.5rem;"
+			>
+				<div class="category-title" style="color: var(--fg-muted);">
+					+ New Category
+				</div>
+				<form
+					class="add-form"
+					x-on:submit.prevent="addCategory($event)"
+				>
+					<input
+						type="text"
+						name="catName"
+						placeholder="Category Name"
+						required
+					/>
+					<button type="submit">Create</button>
+				</form>
+			</div>
+
+			<!-- Panel Switcher Bottom Dock -->
+			<div class="panel-switcher">
+				<template x-for="panel in panels" x-bind:key="panel">
+					<button
+						class="panel-tab"
+						x-bind:class="activePanel === panel ? 'active' : ''"
+						x-on:click="setPanel(panel)"
+						x-text="panel"></button>
+				</template>
+			</div>
 		</div>
+
+		<script is:inline>
+			document.addEventListener("alpine:init", () => {
+				Alpine.data("dashboard", () => ({
+					panels: ["Work", "Personal"],
+					activePanel: "Work",
+					categories: [],
+
+					async init() {
+						await this.fetchData();
+					},
+
+					async fetchData() {
+						try {
+							const catRes = await fetch(
+								`/api/categories?panel=${this.activePanel}`
+							);
+							let cats = await catRes.json();
+
+							for (let i = 0; i < cats.length; i++) {
+								const linkRes = await fetch(
+									`/api/links?categoryId=${cats[i].id}`
+								);
+								cats[i].links = await linkRes.json();
+							}
+
+							this.categories = cats;
+						} catch (e) {
+							console.error(e);
+						}
+					},
+
+					async addCategory(e) {
+						const form = e.target;
+						const name = form.catName.value;
+						await fetch("/api/categories", {
+							method: "POST",
+							body: JSON.stringify({
+								name,
+								panel: this.activePanel,
+							}),
+							headers: { "Content-Type": "application/json" },
+						});
+						form.reset();
+						this.fetchData();
+					},
+
+					async deleteCategory(id) {
+						if (!confirm("Delete this category and all its links?"))
+							return;
+						await fetch("/api/categories", {
+							method: "DELETE",
+							body: JSON.stringify({ id }),
+							headers: { "Content-Type": "application/json" },
+						});
+						this.fetchData();
+					},
+
+					async addLink(e, categoryId) {
+						const form = e.target;
+						const name = form.linkName.value;
+						const url = form.linkUrl.value;
+						await fetch("/api/links", {
+							method: "POST",
+							body: JSON.stringify({
+								name,
+								url,
+								category_id: categoryId,
+							}),
+							headers: { "Content-Type": "application/json" },
+						});
+						form.reset();
+						this.fetchData();
+					},
+
+					async deleteLink(id) {
+						await fetch("/api/links", {
+							method: "DELETE",
+							body: JSON.stringify({ id }),
+							headers: { "Content-Type": "application/json" },
+						});
+						this.fetchData();
+					},
+
+					setPanel(panel) {
+						if (this.activePanel === panel) return;
+						this.activePanel = panel;
+						this.categories = []; // visual clear while loading
+						this.fetchData();
+					},
+				}));
+			});
+		</script>
+	</body>
 </html>

@@ -1,11 +1,11 @@
-import db from '../db.js';
+import db from './db.js';
 
-export async function getCategories() {
-  return db.prepare('SELECT * FROM categories ORDER BY name').all();
+export async function getCategories(panel = 'Work') {
+  return db.prepare('SELECT * FROM categories WHERE panel = ? ORDER BY name').all(panel);
 }
 
-export async function addCategory(name) {
-  return db.prepare('INSERT INTO categories (name) VALUES (?)').run(name);
+export async function addCategory(name, panel = 'Work') {
+  return db.prepare('INSERT INTO categories (name, panel) VALUES (?, ?)').run(name, panel);
 }
 
 export async function deleteCategory(id) {
