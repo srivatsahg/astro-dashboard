@@ -536,21 +536,23 @@
 								{
 									animation: 150,
 									handle: ".drag-handle",
+									draggable: ".category",
 									onEnd: async (evt) => {
-										if (evt.oldIndex === evt.newIndex)
+										if (
+											evt.oldDraggableIndex ===
+											evt.newDraggableIndex
+										)
 											return;
-										// Re-map internal array
 										const movedItem =
 											this.categories.splice(
-												evt.oldIndex,
+												evt.oldDraggableIndex,
 												1
 											)[0];
 										this.categories.splice(
-											evt.newIndex,
+											evt.newDraggableIndex,
 											0,
 											movedItem
 										);
-										// Dispatch PATCH
 										const updates = this.categories.map(
 											(c, idx) => ({
 												id: c.id,
@@ -578,28 +580,62 @@
 								group: "shared",
 								animation: 150,
 								handle: ".drag-handle",
+								draggable: "li",
 								onEnd: async (evt) => {
-									const toUl = evt.to;
-									const newCategoryId = parseInt(
-										toUl.getAttribute("data-category-id"),
+									if (
+										evt.from === evt.to &&
+										evt.oldDraggableIndex ===
+											evt.newDraggableIndex
+									)
+										return;
+
+									const fromCatId = parseInt(
+										evt.from.getAttribute(
+											"data-category-id"
+										),
 										10
 									);
-									// Evaluate positions
-									const children = Array.from(
-										toUl.children
-									).filter((child) => child.tagName === "LI");
-									const updates = children
-										.map((li, idx) => ({
-											id: parseInt(
-												li.getAttribute("data-id"),
-												10
-											),
-											position: idx,
-											category_id: newCategoryId,
-										}))
-										.filter((u) => !isNaN(u.id));
+									const toCatId = parseInt(
+										evt.to.getAttribute("data-category-id"),
+										10
+									);
 
-									if (updates.length > 0) {
+									const fromCat = this.categories.find(
+										(c) => c.id === fromCatId
+									);
+									const toCat = this.categories.find(
+										(c) => c.id === toCatId
+									);
+
+									if (fromCat && toCat) {
+										const movedLink = fromCat.links.splice(
+											evt.oldDraggableIndex,
+											1
+										)[0];
+										movedLink.category_id = toCatId;
+										toCat.links.splice(
+											evt.newDraggableIndex,
+											0,
+											movedLink
+										);
+
+										let updates = toCat.links.map(
+											(l, idx) => ({
+												id: l.id,
+												position: idx,
+												category_id: toCat.id,
+											})
+										);
+										if (fromCatId !== toCatId) {
+											updates = updates.concat(
+												fromCat.links.map((l, idx) => ({
+													id: l.id,
+													position: idx,
+													category_id: fromCat.id,
+												}))
+											);
+										}
+
 										await fetch("/api/links", {
 											method: "PATCH",
 											body: JSON.stringify(updates),
@@ -609,8 +645,6 @@
 											},
 										});
 									}
-									// Important: force Alpine re-render to ingest DOM changes & category changes cleanly
-									this.fetchData();
 								},
 							});
 						});

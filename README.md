@@ -1,43 +1,36 @@
-# Astro Starter Kit: Minimal
+# Minimal Dashboard
 
-```sh
-npm create astro@latest -- --template minimal
-```
+A sleek, minimalistic dashboard application built with Astro, AlpineJS, and SQLite. It provides an aesthetic interface for organizing your work and personal categories, embedding links, and smoothly reordering items exactly how you need them.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## High Level Features
 
-## 🚀 Project Structure
+* **Panel Segmentation**: Organize entirely separate dashboard instances using top-level panels (e.g., *Work* vs *Personal*). Switching panels is near instantaneous and fully preserves state.
+* **Categories & Links**: Modular structure allowing you to build categorized sets of links.
+* **Dynamic Reordering**: Using SortableJS, you can effortlessly drag and drop categories or links within the UI to keep your workflow perfectly arranged.
+* **Invisible Interface Elements**: Action items like 'EDIT' or 'DEL' elegantly stay hidden to preserve a clean aesthetic and are instantly revealed seamlessly on mouse hover.
+* **Rapid UI Components**: Lightweight frontend logic powered by AlpineJS keeps the dashboard snappy, responsive, and completely rid of heavy Javascript bundles.
+* **Aesthetic Focus**: Curated typography, crisp borders, dark mode syntax, and terminal-esque accents create a premium 'hacker-chic' aesthetic without being overbearing.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Setting up Instructions
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+1. **Clone the repository** and open the `astro-dashboard` directory.
+2. **Install all necessary Node modules**:
+   ```bash
+   npm install
+   ```
+3. **Run the local development server**:
+   ```bash
+   npm run dev
+   ```
+4. Access the completely local app locally:
+   `http://localhost:4321` (or whichever port is defined by Astro).
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Because the database uses `better-sqlite3`, it will automatically spin up `dashboard.db` in your project folder completely on its own!
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Troubleshooting
 
-Any static assets, like images, can be placed in the `public/` directory.
+- **No Panels Available / Stuck Loading**: Make sure your local SQLite process is accessible and you did not delete `dashboard.db` inadvertently during a session.
+- **Can't Edit or Reorder Elements**: Make sure Javascript is enabled. SortableJS and AlpineJS need standard browser JS runtimes to function properly.
+- **Missing `db-helpers.js` Route Error**: The Astro build routes rely natively on standard node exports. Make sure you use Node versions > 16+ ensuring built-in sqlite libraries execute smoothly.
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Contact me : vatsag.com for any other issues
