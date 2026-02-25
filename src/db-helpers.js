@@ -12,6 +12,10 @@ export async function deleteCategory(id) {
   return db.prepare('DELETE FROM categories WHERE id = ?').run(id);
 }
 
+export async function updateCategory(id, name) {
+  return db.prepare('UPDATE categories SET name = ? WHERE id = ?').run(name, id);
+}
+
 export async function getLinksByCategory(categoryId) {
   return db.prepare('SELECT * FROM links WHERE category_id = ? ORDER BY name').all(categoryId);
 }
